@@ -95,9 +95,9 @@ public:
         }
         glDepthMask(GL_TRUE);glDisable(GL_BLEND);
     }
-    // [F2] ضبط حالة المصابيح والباب والحركة
-    bool lamps=true,open=false,paused=false;
-    double door=0,clockSea=0,speed=1;
+    // [F2] ضبط حالة المصابيح والحركة
+    bool lamps=true,paused=false;
+    double clockSea=0,speed=1;
     // [F2] رسم عمود الرسو والمصباح
     void post(double a,double c,bool lit){
         tube(a,-4,c,.19,.16,4.96,0x684338);
@@ -138,42 +138,6 @@ public:
             for(int j=-1;j<=1;j+=2)box(j*.36,0,0,.09,1.16,1.16,0x315064);
             end();
         }
-    }
-    // [F2] رسم مكتب الميناء
-    void office(bool glass){
-        at(-6.5,0,4);
-        // [F2] رسم زجاج النافذة
-        if(glass){
-            color(0x81edff,.32);glNormal3d(0,0,1);glBegin(GL_QUADS);
-            glVertex3d(-1.5,1.36,1.6);glVertex3d(1.5,1.36,1.6);
-            glVertex3d(1.5,2.34,1.6);glVertex3d(-1.5,2.34,1.6);glEnd();
-            end();return;
-        }
-        box(0,1.55,-1.6,4,3.1,.14,0x197c85,true);
-        box(-2,1.55,0,.14,3.1,3.2,0x187687,true);
-        box(0,.68,1.6,4,1.36,.15,0x1b979a,true);
-        box(0,2.72,1.6,4,.76,.15,0x1b979a,true);
-        for(int j=-1;j<=1;j+=2){
-            box(j*1.75,1.85,1.6,.5,1,.15,0xffebbd);
-            box(2,1.55,j*1.15,.14,3.1,.9,0x18828a);
-            box(j*.57,1.85,1.62,.06,1,.08,0xffebbd);
-        }
-        box(2,2.77,0,.16,.66,1.4,0xffebbd);
-        // [F2] إزاحة الباب المنزلق
-        box(2.12,1.2,-1.48*door,.09,2.4,1.4,0xe85237,true);
-        ball(2.2,1.15,.5-1.48*door,.075,.075,.075,0xffdc55);
-        box(0,3.16,0,4.6,.2,3.8,0x153950);
-        for(int j=0;j<12;j++)box(-2.2+.4*j,3.35,0,.4,.21,4,j%2?0xffdb9a:0xe74c39);
-        // [F2] رسم الأثاث والشاشة والخريطة
-        box(-1,.52,-.65,1.65,1,.72,0x694331,true);
-        box(-1,1.08,-.65,1.8,.12,.87,0xffca7f);
-        box(-1,1.52,-.78,.85,.7,.13,0x183852);
-        box(-1,1.53,-.7,.74,.57,.04,0x57d8c0);
-        box(-1,.4,.4,.65,.8,.65,0xe4553d);
-        box(-1,1,.72,.65,.7,.12,0xff8745);
-        box(.66,1.8,-1.5,1.28,1,.06,0xffe6a3);
-        for(int i=0;i<9;i++)ball(.18+i*.12,1.8+.23*sin(i),-1.45,.055,.055,.03,0x116c79);
-        end();
     }
     // [F2] تخزين موقع المركبة واتجاهها
     struct Pose {double a,b,c,angle;};
@@ -272,8 +236,6 @@ public:
     // [F2] معالجة الأزرار
     void key(int k){
         if(k>='1'&&k<='3'){mode=k-'0';yaw=0;pitch=-.12;}
-        // [F2] فتح الباب ومنع إغلاقه على اللاعب
-        if(k=='E' && (open==false || fabs(x+4.38)>.42 || fabs(z-4)>1.85))open=!open;
         // [F2] تبديل إضاءة المصابيح
         if(k=='L')lamps=!lamps;
         // [F2] إيقاف المركبتين واستئناف الحركة
@@ -292,21 +254,11 @@ public:
         if(hypot(a-10,c-4)<1.56)return true;
         // [F2] منع اختراق الصناديق
         if(a>4.15&&a<7.1&&c<3.86)return true;
-        if(a> -8.85&&a< -4.16){
-            if(a< -8.15||fabs(c-4)>1.25)return true;
-            if(a> -4.85&&(fabs(c-4)>.42||door<.98))return true;
-            // [F2] منع اختراق الأثاث
-            if(a< -6.38&&c<5.1)return true;
-        }
         return false;
     }
     // [F2] تحديث الحركة مع الزمن
     void update(double dt,const BYTE* keys){
         t+=dt;
-        // [F2] تحريك الباب تدريجياً
-        door+=open?dt*1.6:-dt*1.6;
-        if(door>1)door=1;
-        if(door<0)door=0;
         auto down=[&](int k){return (keys[k]&128)!=0;};
         look((down(VK_RIGHT)-down(VK_LEFT))*dt*1.6,(down(VK_UP)-down(VK_DOWN))*dt);
         // [F2] تغيير سرعة المركبتين من مقعد السائق
@@ -334,10 +286,8 @@ public:
         pointLight();
         // [F2] رسم أرضية الميناء
         box(0,-4.21,0,100,.4,100,0xe6c78d,true);
-        pier();office(false);beacon();
+        pier();beacon();
         transport(false);transport(true);
-        glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
-        glDepthMask(GL_FALSE);office(true);glDepthMask(GL_TRUE);
         bubbles();
         glPopAttrib();
     }

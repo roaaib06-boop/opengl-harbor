@@ -25,7 +25,7 @@ int WINAPI WinMain(HINSTANCE h,HINSTANCE,LPSTR,int){
     wc.lpszClassName=L"ReefPreview"; wc.hCursor=LoadCursor(nullptr,IDC_ARROW);
     RegisterClassW(&wc);
     // [F2] إنشاء نافذة العرض
-    HWND w=CreateWindowW(wc.lpszClassName,L"Harbor | WASD - Drag to look - 1 Walk   2 Orbit   3 Helm   E Door   L Lights   P Pause - Esc",
+    HWND w=CreateWindowW(wc.lpszClassName,L"Harbor | WASD - Drag to look - 1 Walk   2 Orbit   3 Helm   L Lights   P Pause - Esc",
         WS_OVERLAPPEDWINDOW|WS_VISIBLE,50,50,1180,740,nullptr,nullptr,h,nullptr);
     HDC dc=GetDC(w);
     PIXELFORMATDESCRIPTOR p={};
