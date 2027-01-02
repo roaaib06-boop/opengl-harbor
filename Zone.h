@@ -1,11 +1,11 @@
 ﻿#pragma once
-#include <windows.h>
+#include "Model.h"
 #include <GL/gl.h>
 #include <GL/glu.h>
 #include <cmath>
 namespace reef {
 class Zone {
-    GLUquadric* q=nullptr;
+    GLUquadric* q=nullptr; Model boatModel,subModel;
     GLuint grain=0;
     double t=0,x=0,z=20,yaw=0,pitch=-.12;
     int mode=2;
@@ -49,6 +49,16 @@ class Zone {
 public:
     // [F2] توليد خامة الخشب
     void init(){
+        // [F2] تحميل الموديلات مرة واحدة من مجلد البرنامج
+        wchar_t path[32768];
+        DWORD size=GetModuleFileNameW(nullptr,path,32768);
+        if(size && size<32768){
+            auto folder=std::filesystem::path(path).parent_path()/L"Models";
+            if(!boatModel.load(folder/L"Boat.3ds"))
+                OutputDebugStringW(L"Boat.3ds unavailable. Using procedural boat.\n");
+            if(!subModel.load(folder/L"Sub.3ds"))
+                OutputDebugStringW(L"Sub.3ds unavailable. Using procedural submarine.\n");
+        }
         q=gluNewQuadric();
         unsigned char pixels[128][128];
         for(int j=0;j<128;j++)for(int i=0;i<128;i++)
@@ -60,7 +70,7 @@ public:
         glBindTexture(GL_TEXTURE_2D,0);
     }
     // [F2] تحرير موارد الرسم
-    void release(){gluDeleteQuadric(q);q=nullptr;glDeleteTextures(1,&grain);}
+    void release(){boatModel.release();subModel.release();gluDeleteQuadric(q);q=nullptr;glDeleteTextures(1,&grain);}
     // [F2] تعديل زاوية النظر
     void look(double dx,double dy){
         yaw+=dx; pitch+=dy;
@@ -113,9 +123,9 @@ public:
     // [F2] رسم المرسى الخشبي
     void pier(){
         // [F2] رسم مدخل المرسى وأرصفة الرسو
-        for(int i=0;i<30;i++)box(0,-.16,6.25+i*.5,6,.32,.49,i%3?0xcb884c:0xe6a45f,true);
-        for(int i=0;i<48;i++)box(-11.75+i*.5,-.16,4,.49,.32,4,i%3?0xcd8c55:0xe5a567,true);
-        for(int side=-1;side<=1;side+=2){
+        for(int i=0;i<30;i++)box(0,-.16,6.25+i*.5,6,.32,.49,i%3?0xcb884c:0xe6a45f,true);//مدخل المرسى
+        for(int i=0;i<48;i++)box(-11.75+i*.5,-.16,4,.49,.32,4,i%3?0xcd8c55:0xe5a567,true);//الرصيف العرضي
+        for(int side=-1;side<=1;side+=2){//الرصيفين الجانبيين
             for(int i=0;i<16;i++)box(side*10,-.16,1.75-i*.5,3,.32,.49,i%2?0xd09054:0xedb677,true);
             for(int i=0;i<=5;i++){
                 double z0=6+i*3;
@@ -126,7 +136,7 @@ public:
                     box(side*2.9,.78-.33*sin(3.14159*u),z0+3*u,.065,.065,.17,0xf5d699);
                 }
             }
-            for(int i=0;i<=2;i++){
+            for(int i=0;i<=2;i++){//أعمدة الأرصفة الجانبية
                 post(side*11.4,1.8-3.8*i,true);
                 post(side*8.6,1.8-3.8*i,false);
             }
@@ -160,6 +170,12 @@ public:
     }
     // [F2] رسم القارب السريع
     void boat(){
+        // [F2] رسم الموديل وتحريك المروحة بشكل مستقل
+        if(boatModel.draw()){
+            propeller(-2.51);
+            return;
+        }
+        // الرسم الاحتياطي عند تعذر تحميل الملف
         ball(0,0,0,2.52,.62,1.04,0xe73926);
         ball(0,.25,0,2.48,.46,1.06,0xfff0cf);
         box(-.12,.62,0,3.55,.14,1.45,0xc58245,true);
@@ -179,6 +195,12 @@ public:
     }
     // [F2] رسم الغواصة والمنظار والزعانف
     void submarine(){
+        // [F2] رسم الموديل وتحريك المروحة بشكل مستقل
+        if(subModel.draw()){
+            propeller(-2.22);
+            return;
+        }
+        // الرسم الاحتياطي عند تعذر تحميل الملف
         ball(0,0,0,2.18,.88,.86,0xffac13);
         tube(0,.52,0,.55,.42,.67,0xeb6421);
         tube(0,1.19,0,.1,.1,.49,0x17425c);
