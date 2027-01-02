@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 #include <filesystem>
 #include <fstream>
 #include <vector>
@@ -19,7 +20,6 @@ class Model {
     std::vector<Face> faces;
     std::string bitmap;
     GLuint texture=0;
-
     // 3DS uses little-endian fields on Windows x64.
     template<class T> static T read(std::ifstream& in){
         T value{};
